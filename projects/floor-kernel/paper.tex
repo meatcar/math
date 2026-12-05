@@ -1,0 +1,123 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Ker}{ker}
+\DeclareMathOperator{\Span}{span}
+
+\title{Kernels of Floor Matrices}
+\author{Denys Pavlov}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+  For a function \(g\colon \N \to K\) on a field \(K\), we study the \(n \times n\) symmetric matrix whose \((i,j)\) entry is \(g\bigl(\lfloor \max(i,j)/\min(i,j) \rfloor\bigr)\). We show that its kernel has dimension at least \(k - 1\), where \(k\) counts the primes \(p\) with \(n/2 + 1 < p \le n\). In particular its determinant vanishes as soon as \(k \ge 2\). The argument is formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\section{Statement}
+
+Let \(K\) be a field and \(g\colon \N \to K\). For \(n \ge 1\), let \(S_n(g)\) be the \(n \times n\) matrix indexed by \(1, \dots, n\) with entries
+\[
+  S_n(g)_{ij} = g\!\left(\left\lfloor \frac{\max(i,j)}{\min(i,j)} \right\rfloor\right).
+\]
+Let
+\[
+  P_n = \{\, p \text{ prime} : \tfrac{n}{2} + 1 < p \le n \,\}, \qquad k = \#P_n.
+\]
+
+\begin{theorem}\label{thm:kernel}
+  \(\dim_K \Ker S_n(g) \ge k - 1\). In particular, if \(k \ge 2\) then \(\det S_n(g) = 0\).
+\end{theorem}
+
+\begin{corollary}\label{cor:integer}
+  If \(g\) takes values in \(\Z\), then \(\det S_n(g) = 0\) whenever \(k \ge 2\), where the determinant is taken over \(\Z\).
+\end{corollary}
+
+\section{Proof}
+
+For a prime \(q \in P_n\), put
+\[
+  c_q = g(q) - g(q-1), \qquad w_q = e_q - e_{q-1},
+\]
+where \(e_j\) denotes the \(j\)-th standard basis vector.
+
+Two facts about \(q \in P_n\) are used throughout. First, \(q \ge 3\): if \(q = 2\) then \(n/2 + 1 < 2\) forces \(n \le 2\), and then \(P_n\) is empty. Second, \(2q > n + 2\), hence \(2q > n\) and \(2(q-1) > n\).
+
+\begin{lemma}\label{lem:columns}
+  For \(q \in P_n\), we have \(S_n(g)\, w_q = c_q\, e_1\).
+\end{lemma}
+
+\begin{proof}
+  The vector \(S_n(g)\, w_q\) is the difference of columns \(q\) and \(q-1\) of \(S_n(g)\). It suffices to show that these two columns agree in every row \(i \ne 1\), and that their difference in row \(1\) is \(c_q\). Let \(1 \le i \le n\).
+  \begin{description}[leftmargin=2em,style=nextline]
+    \item[\(i = 1\).] The entries are \(g(q)\) and \(g(q-1)\), whose difference is \(c_q\).
+    \item[\(2 \le i \le q-2\).] The entries are \(g\bigl(\lfloor q/i \rfloor\bigr)\) and \(g\bigl(\lfloor (q-1)/i \rfloor\bigr)\). Since \(q\) is prime and \(2 \le i < q\), \(i\) does not divide \(q\), so \(\lfloor q/i \rfloor = \lfloor (q-1)/i \rfloor\).
+    \item[\(i = q-1\).] The entries are \(g\bigl(\lfloor q/(q-1) \rfloor\bigr)\) and \(g(1)\). Since \(q \ge 3\), \(1 < q/(q-1) < 2\), so both equal \(g(1)\).
+    \item[\(i = q\).] The entries are \(g(1)\) and \(g\bigl(\lfloor q/(q-1) \rfloor\bigr) = g(1)\).
+    \item[\(q+1 \le i \le n\).] The entries are \(g\bigl(\lfloor i/q \rfloor\bigr)\) and \(g\bigl(\lfloor i/(q-1) \rfloor\bigr)\). Since \(q < i \le n < 2(q-1) < 2q\), both quotients equal \(1\).
+  \end{description}
+  These cases cover every \(i\), which proves the lemma.
+\end{proof}
+
+\begin{lemma}\label{lem:independent}
+  The vectors \(w_q\), for \(q \in P_n\), are linearly independent.
+\end{lemma}
+
+\begin{proof}
+  Let \(q, q' \in P_n\). The coordinate of \(w_{q'}\) at index \(q\) is \(1\) if \(q = q'\), is \(-1\) if \(q = q' - 1\), and is \(0\) otherwise. The case \(q = q'-1\) would make \(q\) and \(q' = q+1\) both prime, which forces \(q = 2\), but \(2 \notin P_n\). So the coordinate at \(q\) of \(\sum_{q'} a_{q'} w_{q'}\) equals \(a_q\), and a vanishing combination has all \(a_q = 0\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:kernel}]
+  Let \(V = \Span\{w_q : q \in P_n\}\). By Lemma~\ref{lem:independent}, \(\dim V = k\). Define a linear map \(\varphi\colon V \to K\) by
+  \[
+    \varphi\Bigl(\sum_{q} a_q w_q\Bigr) = \sum_{q} a_q c_q,
+  \]
+  which is well defined by Lemma~\ref{lem:independent}. By Lemma~\ref{lem:columns}, \(S_n(g)\, v = \varphi(v)\, e_1\) for every \(v \in V\). Hence \(\Ker \varphi \subseteq \Ker S_n(g)\). The kernel of a linear functional on a \(k\)-dimensional space has dimension at least \(k-1\), so \(\dim \Ker S_n(g) \ge k-1\).
+
+  If \(k \ge 2\), the kernel is nonzero, so the square matrix \(S_n(g)\) is singular and \(\det S_n(g) = 0\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:integer}]
+  Let \(g\) take values in \(\Z\). The integer matrix \(S_n(g)\) also has entries in \(\Q\), and Theorem~\ref{thm:kernel} applies over the field \(\Q\). So its determinant is \(0\), and the determinant over \(\Z\) is the same number.
+\end{proof}
+
+\section{Formalization}
+
+The statement and proof are formalized in Lean~4 with Mathlib in \texttt{projects/floor-kernel/FloorKernel.lean}. The correspondence is:
+
+\begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Statement & Lean declaration \\
+    \midrule
+    Lemma~\ref{lem:columns} & \texttt{FloorKernel.column\_sub} \\
+    Theorem~\ref{thm:kernel} (kernel bound) & \texttt{FloorKernel.card\_sub\_one\_le\_finrank\_ker} \\
+    Theorem~\ref{thm:kernel} (determinant) & \texttt{FloorKernel.det\_eq\_zero} \\
+    Corollary~\ref{cor:integer} & \texttt{FloorKernel.det\_eq\_zero\_int} \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+The development contains no \texttt{sorry}. Its axioms are \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+As a sanity check only, an independent exact computation over \(\Q\) confirmed the bound for all \(n \le 40\), for \(g(j) = j\) and three random integer-valued \(g\). This check is not part of the proof.
+
+\end{document}
