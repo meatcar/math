@@ -1,11 +1,13 @@
-name = "remainder_tables"
+name = "math"
 version = "0.1.0"
-defaultTargets = ["RemainderTables"]
+defaultTargets = ["FloorKernel"]
 
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.19.0"
 
+# One Lean library per project. Each library's sources live in projects/<name>/.
 [[lean_lib]]
-name = "RemainderTables"
+name = "FloorKernel"
+srcDir = "projects/floor-kernel"
