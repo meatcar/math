@@ -5,7 +5,7 @@ and builds as its own Lean library, all under one Lake package at the root.
 
 | Project | What it shows |
 | --- | --- |
-| [floor-kernel](projects/floor-kernel/FloorKernel.lean) | For `g : ℕ → K`, the symmetric matrix `(g (⌊max i j / min i j⌋))` on labels `1, …, n` has kernel dimension at least `#P_n − 1`, where `P_n` is the set of primes `p` with `n / 2 + 1 < p ≤ n`. So its determinant vanishes when `#P_n ≥ 2`. |
+| [floor-kernel](projects/floor-kernel/paper.md) ([Lean](projects/floor-kernel/FloorKernel.lean)) | For `g : ℕ → K`, the symmetric matrix `(g (⌊max i j / min i j⌋))` on labels `1, …, n` has kernel dimension at least `#P_n − 1`, where `P_n` is the set of primes `p` with `n / 2 + 1 < p ≤ n`. So its determinant vanishes when `#P_n ≥ 2`. |
 
 ## Build
 
